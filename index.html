@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sari-Sari Store Inventory</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css">
+
+  <script type="importmap">
+  {
+    "imports": {}
+  }
+  </script>
+</head>
+<body>
+  <main class="app">
+    <header class="main-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </div>
+        <div class="brand-text">
+          <h1>Sari-Sari Store</h1>
+          <div class="status-indicator">
+            <span class="status-dot"></span>
+            <p id="syncStatus">Connected & Synced</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <button id="themeToggle" class="btn-icon" title="Appearance">
+          <svg id="themeIcon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path class="sun-icon" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"/>
+            <path class="moon-icon hidden" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+        </button>
+        <button id="menuToggle" class="btn-icon" title="Menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="search-section">
+      <div class="search-input-wrapper">
+        <svg class="search-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input id="search" placeholder="Search product..." aria-label="Search" />
+      </div>
+      <div class="controls-group">
+        <div class="filter-wrapper">
+          <select id="sort" aria-label="Filter by category">
+            <option value="all">All Categories</option>
+          </select>
+        </div>
+
+        <div class="filter-wrapper">
+          <select id="sortOrder" aria-label="Sort products">
+            <option value="newest">Sort: Newest</option>
+            <option value="az">A–Z</option>
+            <option value="category">Category</option>
+            <option value="price_asc">Price ↑</option>
+            <option value="price_desc">Price ↓</option>
+          </select>
+        </div>
+
+        <div class="view-switcher" id="viewSwitcher">
+          <button class="view-btn active" data-view="grid" title="Grid View">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          </button>
+          <button class="view-btn" data-view="table" title="Table View">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 10h18M3 14h18M3 18h18M3 6h18M3 6v12a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <section class="content">
+      <div id="loading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Syncing inventory data...</p>
+      </div>
+      <div id="phonesList" class="inventory-container hidden" aria-live="polite"></div>
+      <div id="empty" class="empty-state">
+        <div class="empty-icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </div>
+        <p>No items found.</p>
+        <button onclick="isAdmin ? document.getElementById('addBtn').click() : null" class="btn-secondary admin-only">Add first product</button>
+      </div>
+    </section>
+
+    <!-- Form Modal -->
+    <div class="modal-overlay hidden" id="formPane">
+      <div class="modal-content" id="formSurface">
+        <form id="phoneForm">
+          <div class="modal-header">
+            <h2 id="formTitle">Add Product</h2>
+            <button type="button" class="close-modal" id="cancelBtn">&times;</button>
+          </div>
+          <div class="modal-body">
+            <div class="form-group">
+              <label>Product Name</label>
+              <input name="name" placeholder="e.g. Gardenia Bread" required />
+            </div>
+            <div class="form-group">
+              <label>Category</label>
+              <select name="category" id="itemCategorySelect" required>
+                <option value="" disabled selected>Select a category</option>
+              </select>
+              <p class="form-hint">Add more categories in Admin Settings</p>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Cost (₱)</label>
+                <input name="cost" type="number" min="0" step="0.01" placeholder="0.00" required />
+              </div>
+              <div class="form-group">
+                <label>Price / Sell (₱)</label>
+                <input name="price" type="number" min="0" step="0.01" placeholder="0.00" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Unit/Size</label>
+                <select name="unit" required>
+                  <option value="pcs">Pieces (pcs)</option>
+                  <option value="pack">Pack</option>
+                  <option value="sachet">Sachet</option>
+                  <option value="can">Can</option>
+                  <option value="bottle">Bottle</option>
+                  <option value="box">Box</option>
+                  <option value="kg">Kilogram (kg)</option>
+                  <option value="g">Gram (g)</option>
+                  <option value="ml">Milliliter (ml)</option>
+                  <option value="L">Liter (L)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Unit</label>
+                <input name="qty" type="number" min="0" step="1" placeholder="0" required />
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" id="cancelBtnFallback" class="btn-secondary">Cancel</button>
+            <button type="submit" class="btn-primary">Save Product</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Admin Settings Modal -->
+    <div class="modal-overlay hidden" id="settingsPane">
+      <div class="modal-content settings-modal">
+        <div class="modal-header">
+          <h2>Admin Settings</h2>
+          <button type="button" class="close-modal" id="settingsClose">&times;</button>
+        </div>
+        <div class="tabs-container">
+          <button class="tab-btn active" data-tab="categories">Categories</button>
+          <button class="tab-btn" data-tab="pins">Admins & PINs</button>
+          <button class="tab-btn" data-tab="suki">Suki & Utang</button>
+        </div>
+        <div class="modal-body settings-body">
+          <!-- Categories Tab -->
+          <div id="categoriesTab" class="tab-content active">
+            <div class="settings-section">
+              <h3>Add New Category</h3>
+              <form id="categoryForm" class="inline-form">
+                <div class="form-group">
+                  <label>Name</label>
+                  <input name="catName" placeholder="e.g. Beverages" required />
+                </div>
+                <div class="form-group">
+                  <label>Tagline (Optional)</label>
+                  <input name="catTagline" placeholder="e.g. Cold drinks & Juices" />
+                </div>
+                <button type="submit" class="btn-primary">Add Category</button>
+              </form>
+            </div>
+            
+            <div class="settings-section">
+              <h3>Existing Categories</h3>
+              <div id="categoriesList" class="settings-list">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Admins & PINs Tab -->
+          <div id="pinsTab" class="tab-content">
+            <div class="settings-section">
+              <h3>Add new staff PIN</h3>
+              <form id="staffForm" class="inline-form">
+                <div class="form-group">
+                  <label>Staff name</label>
+                  <input name="staffName" placeholder="Enter staff name" required />
+                </div>
+                <div class="form-group">
+                  <label>PIN (4-8 digits)</label>
+                  <input name="staffPin" type="password" inputmode="numeric" pattern="\d{4,8}" minlength="4" maxlength="8" placeholder="•••• or ••••••••" required />
+                </div>
+                <button type="submit" class="btn-primary">Add staff PIN</button>
+              </form>
+            </div>
+
+            <div class="settings-section">
+              <h3>Staff PINs</h3>
+              <div class="settings-list">
+                <div class="settings-list-item owner-item">
+                  <div class="cat-info">
+                    <span class="cat-name">Owner</span>
+                    <span class="cat-tagline">PIN: 1234 (Primary Admin)</span>
+                  </div>
+                  <div class="owner-badge">OWNER</div>
+                </div>
+                <div id="staffList">
+                  <!-- Populated via JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Suki & Utang Tab -->
+          <div id="sukiTab" class="tab-content">
+            <div class="settings-section">
+              <h3>Register New Suki</h3>
+              <form id="sukiForm" class="inline-form">
+                <div class="form-group">
+                  <label>Suki Name</label>
+                  <input name="sukiName" placeholder="e.g. Aling Nena" required />
+                </div>
+                <div class="form-group">
+                  <label>Initial Utang (Optional)</label>
+                  <input name="sukiUtang" type="number" step="0.01" placeholder="0.00" />
+                </div>
+                <div class="form-group">
+                  <label>Notes / Transactions</label>
+                  <div class="voice-input-wrapper">
+                    <textarea name="sukiNotes" id="sukiNotes" rows="2" placeholder="Recent credit or items..."></textarea>
+                    <button type="button" id="voiceBtn" class="btn-mic" title="Record Voice">
+                      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                    </button>
+                  </div>
+                  <p id="voiceStatus" class="voice-status"></p>
+                </div>
+                <button type="submit" class="btn-primary">Register Suki</button>
+              </form>
+            </div>
+
+            <div class="settings-section">
+              <h3>Suki Credit Book (Utang)</h3>
+              <div id="sukiList" class="settings-list">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin PIN Modal -->
+    <div class="modal-overlay hidden" id="pinPane">
+      <div class="modal-content pin-modal">
+        <div class="modal-header">
+          <h2>Admin Login</h2>
+          <button type="button" class="close-modal" id="pinCancel">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-desc">Enter PIN code to access management tools.</p>
+          <div class="pin-input-container">
+            <input type="password" id="adminPinInput" maxlength="8" placeholder="Enter PIN" autofocus />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="pinVerifyBtn" class="btn-primary" style="width: 100%">Unlock</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side Drawer -->
+    <div class="drawer-overlay hidden" id="drawerOverlay">
+      <nav class="side-drawer" id="sideDrawer">
+        <div class="drawer-header">
+          <h3>Menu</h3>
+          <button id="closeDrawer" class="close-modal">&times;</button>
+        </div>
+        <div class="drawer-content">
+          <div class="drawer-section">
+            <button id="addBtn" class="drawer-item admin-only hidden">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+              Add New Product
+            </button>
+            <button id="settingsBtn" class="drawer-item admin-only hidden">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              Admin Settings
+            </button>
+            <button id="exportBtn" class="drawer-item">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Export Price List
+            </button>
+          </div>
+          <div class="drawer-divider"></div>
+          <div class="drawer-section">
+            <button id="adminBtn" class="drawer-item">
+              <span id="lockIcon" class="icon-inline">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              </span>
+              <span id="adminText">Admin Login</span>
+            </button>
+          </div>
+        </div>
+        <div class="drawer-footer">
+          <p id="syncStatusDrawer">Connected & Synced</p>
+        </div>
+      </nav>
+    </div>
+
+    <footer class="app-footer">
+      <p>Real-time Inventory Sync Active • PHP Currency</p>
+    </footer>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
